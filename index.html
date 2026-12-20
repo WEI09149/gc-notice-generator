@@ -280,22 +280,23 @@
 
   .ttl{text-align:center;font-weight:700;font-size:26px;letter-spacing:8px;padding:2.3mm 2mm;line-height:1.22;text-indent:8px;}
   .k{
-    text-align:center;font-size:16.5px;padding:1.6mm 2mm;height:9mm;letter-spacing:1.2px;
-    background:#fff;white-space:nowrap;line-height:1.45;
+    text-align:center;font-size:16.5px;padding:1.6mm 1.6mm;height:9mm;letter-spacing:1.2px;
+    background:#fff;white-space:nowrap;line-height:1.45;overflow:hidden;
   }
   .v{text-align:center;font-size:16.5px;padding:1.6mm 3mm;height:9mm;line-height:1.45;}
   .v.date{white-space:nowrap;font-size:16.5px;letter-spacing:.8px;}
   .v.left{text-align:left;}
-  .v.code{text-align:center;letter-spacing:.2px;font-size:16.5px;padding-left:1mm;padding-right:1mm;white-space:nowrap;}
-  .lvl{text-align:center;font-size:16.5px;padding:1.6mm 2mm;height:9mm;letter-spacing:1.5px;line-height:1.45;}
+  .v.code{text-align:center;letter-spacing:.2px;font-size:16.5px;padding-left:1mm;padding-right:1mm;white-space:nowrap;overflow:hidden;}
+  .lvl{text-align:center;font-size:16.5px;padding:1.6mm 1.2mm;height:9mm;letter-spacing:1.5px;line-height:1.45;overflow:hidden;}
   /* Logo 跨行范围内的"问题等级"行更紧凑 */
   table.form td.lvrow{padding-top:1.6mm;padding-bottom:1.6mm;line-height:1.45;}
-  .lvl .lv-wrap{display:flex;align-items:center;justify-content:center;gap:4mm;}
-  .lvl .lv-item{display:inline-flex;align-items:center;white-space:nowrap;letter-spacing:1px;}
+  /* 勾选项尺寸全部用 em：字号自适应缩小时，方框与间距同步缩小，不会顶出表格 */
+  .lvl .lv-wrap{display:flex;align-items:center;justify-content:center;gap:.92em;}
+  .lvl .lv-item{display:inline-flex;align-items:center;white-space:nowrap;letter-spacing:.06em;}
   .lvl .box{
-    display:inline-block;width:15px;height:15px;line-height:14px;text-align:center;
-    border:1.2px solid var(--c);margin-left:6px;font-size:13px;vertical-align:1px;font-family:system-ui,sans-serif;
-    color:#111;font-weight:700;
+    display:inline-block;width:1.15em;height:1.15em;line-height:1.12em;text-align:center;
+    border:1.1px solid var(--c);margin-left:.46em;font-size:.79em;vertical-align:.08em;
+    font-family:system-ui,sans-serif;color:#111;font-weight:700;
   }
   .lvl .box.on{border-color:var(--c);font-weight:700;}
 
@@ -1231,8 +1232,8 @@
 
   /* ---------- 渲染（正文超一页自动续页） ---------- */
   var COLGROUP = '<colgroup>'
-               + '<col style="width:17.3%"><col style="width:33.5%"><col style="width:14.3%">'
-               + '<col style="width:12.5%"><col style="width:22.4%">'
+               + '<col style="width:17.3%"><col style="width:32.5%"><col style="width:13.3%">'
+               + '<col style="width:14.5%"><col style="width:22.4%">'
                + '</colgroup>';
 
   var MULTI = false;      /* 是否已自动续页 */
@@ -1593,9 +1594,12 @@
       var cells = table.querySelectorAll('td'), j;
       for(j=0;j<cells.length;j++){                   /* 单行单元格放不下就缩自己的字号 */
         var c = cells[j];
-        if(getComputedStyle(c).whiteSpace !== 'nowrap') continue;
-        var fs = parseFloat(getComputedStyle(c).fontSize) || 16.5, n = 0;
-        while(c.scrollWidth > c.clientWidth + 1 && fs > 11 && n++ < 14){ fs -= 0.5; c.style.fontSize = fs + 'px'; }
+        var isLv = !!c.querySelector('.lv-wrap');    /* 问题等级的勾选项是 flex，靠内层判断 */
+        if(getComputedStyle(c).whiteSpace !== 'nowrap' && !isLv) continue;
+        var fs = parseFloat(getComputedStyle(c).fontSize) || 16.5;
+        var floor = isLv ? 10 : (c.classList.contains('code') ? 9.5 : 11);   /* 手机各品牌字体字宽不同，允许再收一点 */
+        var n = 0;
+        while(c.scrollWidth > c.clientWidth + 1 && fs > floor && n++ < 24){ fs -= 0.5; c.style.fontSize = fs + 'px'; }
       }
       /* 版心可用高度按纸张固定值算：纸面会随内容变高，用实测高度会漏判 */
       var avail = A4_H - padTopOf(art) - padBottomOf(art);
